@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Living English · Vol. II (活体英语·第二册 C1–C2)</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand" id="brand-home" title="Back to Cover & Growth Map (返回封面)">
+        <span class="brand-seed">🧭</span>
+        <div class="brand-text">
+          <h1>Living English · Vol. II <span class="badge-level">C1 → C2</span></h1>
+          <p class="brand-sub">From literal courier (字面快递员) to framing, subtext &amp; rhetoric master</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-ghost" id="btn-sound-toggle" aria-label="Toggle Sound">
+          <span id="sound-icon">🔊</span> <span class="hide-sm">Sound On (音效开)</span>
+        </button>
+        <button class="btn-accent" id="btn-open-quiz">
+          ⚡ 60s Subtext Test (潜台词体检)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+      <!-- Left Sidebar: Organic Growth Tree -->
+      <aside class="growth-sidebar" id="growth-sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">C1–C2 Growth Tree</span>
+          <span class="progress-pill" id="overall-progress">0 / 6 Stages</span>
+        </div>
+        <nav class="growth-tree" id="growth-tree-nav" aria-label="Stage Navigation">
+          <!-- Populated by app.js -->
+        </nav>
+        <div class="sidebar-footer">
+          <button class="quiz-promo-card" id="sidebar-quiz-btn">
+            <div class="quiz-promo-top">
+              <span class="quiz-tag">Viral Quiz · Poster (可存海报)</span>
+              <span>🕵️</span>
+            </div>
+            <div class="quiz-promo-title">How Many Episodes Would You Survive in a Global Office?</div>
+            <div class="quiz-promo-desc">8 subtext &amp; register traps (跨国职场潜台词体检)</div>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Stage Content -->
+      <main class="stage-canvas" id="stage-canvas">
+        <!-- Populated dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (file:// & GitHub Pages safe, zero build step) -->
+  <script src="js/audio.js"></script>
+  <script src="js/book-data.js"></script>
+  <script src="js/toys.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
