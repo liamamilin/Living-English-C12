@@ -748,13 +748,53 @@ window.BookToys = (function () {
       .replace(/[.!?]+$/, '');
   }
 
+  const OUTPUT_STORAGE_KEY = 'living_english_vol2_outputs_v1';
+
+  function loadSavedOutputs(stageId) {
+    try {
+      const raw = localStorage.getItem(OUTPUT_STORAGE_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      return Array.isArray(map[stageId]) ? map[stageId] : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveStageOutputs(stageId, states) {
+    try {
+      const raw = localStorage.getItem(OUTPUT_STORAGE_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      map[stageId] = states.map((s) => ({
+        value: s.value,
+        status: s.status === 'passed' ? 'passed' : 'idle'
+      }));
+      localStorage.setItem(OUTPUT_STORAGE_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function getFullSentence(task) {
+    if (task.fullSentence) return task.fullSentence;
+    const raw = (task.answers || []).reduce((a, b) => (b.length >= a.length ? b : a), '');
+    if (!raw) return '';
+    const capped = raw.charAt(0).toUpperCase() + raw.slice(1);
+    return /[.!?]$/.test(capped) ? capped : `${capped}.`;
+  }
+
   function renderOutputLab(container, stage, onComplete) {
     if (!stage.story || !stage.outputTasks) {
       container.style.display = 'none';
       return;
     }
 
-    const states = stage.outputTasks.map(() => ({ value: '', status: 'idle', showHint: false }));
+    const saved = loadSavedOutputs(stage.id);
+    const states = stage.outputTasks.map((_, idx) => {
+      const prev = saved && saved[idx];
+      return {
+        value: prev && typeof prev.value === 'string' ? prev.value : '',
+        status: prev && prev.status === 'passed' ? 'passed' : 'idle',
+        showHint: false
+      };
+    });
 
     function render(focusIdx) {
       const passedCount = states.filter((s) => s.status === 'passed').length;
@@ -786,13 +826,14 @@ window.BookToys = (function () {
           </div>
 
           <div class="toy-prompt">
-            <span>Type your own C1–C2 answers to unlock this stage (手打通过全部 3 题即可点亮本阶):</span>
+            <span>Type your own C1–C2 answers to unlock this stage (手打通过全部 3 题即可点亮本阶，支持填词或整句):</span>
           </div>
 
           <div class="output-list">
             ${stage.outputTasks
               .map((task, idx) => {
                 const st = states[idx];
+                const fullSent = getFullSentence(task);
                 return `
                   <div class="output-item ${st.status}">
                     <div class="output-prompt">${task.prompt}</div>
@@ -809,7 +850,7 @@ window.BookToys = (function () {
                       />
                       ${
                         st.status === 'passed'
-                          ? '<span style="font-weight:800;color:var(--seed-green);">✅ Passed!</span>'
+                          ? `<button class="btn-ghost" data-out-speak="${idx}" style="padding:7px 12px;color:var(--seed-green);font-weight:800;">✅ 🔊 ${fullSent}</button>`
                           : `<button class="btn-accent" data-out-check="${idx}" style="padding:9px 14px;">Check</button>
                              <button class="btn-ghost" data-out-hint="${idx}" style="padding:9px 12px;">💡 Hint</button>`
                       }
@@ -841,6 +882,13 @@ window.BookToys = (function () {
         });
       });
 
+      container.querySelectorAll('[data-out-speak]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const task = stage.outputTasks[Number(btn.dataset.outSpeak)];
+          if (task) Audio.speak(getFullSentence(task));
+        });
+      });
+
       function checkOne(idx) {
         const inputEl = container.querySelector(`[data-out-input="${idx}"]`);
         if (inputEl) states[idx].value = inputEl.value;
@@ -850,8 +898,9 @@ window.BookToys = (function () {
         let nextFocus = idx;
         if (ok) {
           states[idx].status = 'passed';
+          saveStageOutputs(stage.id, states);
           Audio.play('success');
-          Audio.speak(task.answers[0]);
+          Audio.speak(getFullSentence(task));
           nextFocus = states.findIndex((s) => s.status !== 'passed');
         } else {
           states[idx].status = 'wrong';
@@ -862,7 +911,10 @@ window.BookToys = (function () {
 
       container.querySelectorAll('[data-out-input]').forEach((inp) => {
         const idx = Number(inp.dataset.outInput);
-        inp.addEventListener('input', () => { states[idx].value = inp.value; });
+        inp.addEventListener('input', () => {
+          states[idx].value = inp.value;
+          saveStageOutputs(stage.id, states);
+        });
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkOne(idx); });
       });
 
