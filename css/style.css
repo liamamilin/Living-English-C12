@@ -489,7 +489,8 @@ button:active { transform: scale(0.97); }
   .growth-tree { flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .growth-tree::before { display: none; }
   .tree-node { flex: 0 0 auto; width: auto; min-width: 158px; border: 1px solid var(--border-soft); padding: 8px 10px; }
-  .sidebar-footer { display: none; }
+  .sidebar-footer { margin-top: 10px; padding-top: 10px; }
+  .quiz-promo-card { display: none; }
   .output-input { font-size: 16px; }
   .two-col-cards { grid-template-columns: 1fr; }
   .hide-sm { display: none; }
