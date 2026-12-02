@@ -121,11 +121,14 @@
 
         <div class="vol-bridge-card">
           <div>
-            <div class="vol-bridge-kicker">🌱 Prerequisite · Vol. I (A1 → B2)</div>
-            <div class="vol-bridge-title">Want to review core sentence structure first? (需要巩固基础核心？)</div>
-            <div class="vol-bridge-desc">Verb Heart, Time Axis, 3D Prepositions, Clauses &amp; Tone Mixer in Living English Vol. I</div>
+            <div class="vol-bridge-kicker">🌱 Series Companion · Vol. I &amp; IELTS Academic</div>
+            <div class="vol-bridge-title">Switch to Vol. I (A1–B2) or Living IELTS (雅思A类基本功)</div>
+            <div class="vol-bridge-desc">Review core grammar in Vol. I, or build Academic IELTS input &amp; lexical intuition in Living IELTS</div>
           </div>
-          <a class="btn-vol1-link" href="../Living-English-A-B2/" target="_blank" rel="noopener noreferrer">← Open Vol. I (A1–B2)</a>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn-vol1-link" href="../Living-English-A-B2/" target="_blank" rel="noopener noreferrer">← Open Vol. I (A1–B2)</a>
+            <a class="btn-vol1-link" href="../Living-IELTS/" target="_blank" rel="noopener noreferrer">🦉 Living IELTS →</a>
+          </div>
         </div>
       </section>
     `;
@@ -200,7 +203,10 @@
         ${
           nextStage
             ? `<button class="btn-primary" id="nav-next">Grow Next: ${nextStage.shortTitle} →</button>`
-            : `<button class="btn-accent" id="nav-quiz-end">⚡ Take 60s Subtext Check →</button>`
+            : `<div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-accent" id="nav-quiz-end">⚡ Take 60s Subtext Check →</button>
+                <a class="btn-vol1-link" href="../Living-IELTS/" target="_blank" rel="noopener noreferrer">🦉 Living IELTS →</a>
+              </div>`
         }
       </nav>
     `;
