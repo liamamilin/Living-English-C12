@@ -205,13 +205,22 @@
       ${
         cog
           ? `<section class="counterexample-card">
-              <div class="card-kicker">⚠️ Rhetorical Cost &amp; Counterexample (修辞代价与失效反例)</div>
+              <div class="ce-header-row">
+                <div class="card-kicker" style="margin-bottom:0;">⚠️ Rhetorical Cost &amp; Counterexample · Pause &amp; Compare (修辞代价与失效反例 · 先对比再揭晓)</div>
+                <div style="display:flex;gap:6px;">
+                  <button class="ce-speak-mini" id="ce-speak-wrong">🔊 Hear ❌</button>
+                  <button class="ce-speak-mini" id="ce-speak-right">🔊 Hear ✅</button>
+                </div>
+              </div>
               <div class="ce-compare">
                 <div class="ce-wrong"><span class="ce-tag">❌ Overused / Misapplied (滥用或失效反例)</span>${cog.wrongExample}</div>
                 <div class="ce-right"><span class="ce-tag">✅ Calibrated (机制校准)</span>${cog.rightExample}</div>
               </div>
-              <p class="ce-why"><strong>Why it fails (失效原因):</strong> ${cog.whyFails}</p>
-              <div class="ce-scope"><strong>📐 Validity Scope (成立条件):</strong> ${cog.scopeRule}</div>
+              <button class="ce-reveal-btn" id="ce-reveal-toggle">🔍 Pause 3 seconds: spot the rhetorical backfire, then tap to reveal (先直觉判断反噬点，点击揭晓失效原因与成立边界)</button>
+              <div id="ce-details-box" style="display:none;margin-top:10px;">
+                <p class="ce-why"><strong>Why it fails (失效原因):</strong> ${cog.whyFails}</p>
+                <div class="ce-scope"><strong>📐 Validity Scope (成立条件):</strong> ${cog.scopeRule}</div>
+              </div>
             </section>`
           : ''
       }
@@ -282,6 +291,23 @@
         if (chunk) { Audio.play('click'); Audio.speak(chunk.en); }
       });
     });
+
+    const ceToggle = canvasEl.querySelector('#ce-reveal-toggle');
+    const ceDetails = canvasEl.querySelector('#ce-details-box');
+    if (ceToggle && ceDetails) {
+      ceToggle.addEventListener('click', () => {
+        const open = ceDetails.style.display === 'none';
+        ceDetails.style.display = open ? 'block' : 'none';
+        ceToggle.textContent = open
+          ? '🙈 Hide Calibration Note (收起解析)'
+          : '🔍 Pause 3 seconds: spot the rhetorical backfire, then tap to reveal (先直觉判断反噬点，点击揭晓失效原因与成立边界)';
+        Audio.play('click');
+      });
+    }
+    const ceSpkW = canvasEl.querySelector('#ce-speak-wrong');
+    if (ceSpkW && cog) ceSpkW.addEventListener('click', () => Audio.speak(cog.wrongExample));
+    const ceSpkR = canvasEl.querySelector('#ce-speak-right');
+    if (ceSpkR && cog) ceSpkR.addEventListener('click', () => Audio.speak(cog.rightExample));
 
     const prevBtn = canvasEl.querySelector('#nav-prev');
     if (prevBtn) prevBtn.addEventListener('click', () => navigate(prevStage.id));

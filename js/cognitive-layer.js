@@ -124,5 +124,42 @@ window.COGNITIVE_LAYER = {
         '🧠 Upstream Repair: Picture the Theater/Room metaphor of an obvious issue everyone avoids mentioning — "the ___ in the room" → "elephant".'
       ]
     }
+  },
+  diagnoseOutput: function (stageId, idx, rawInput) {
+    const v = String(rawInput || '').trim().toLowerCase().replace(/[’‘]/g, "'");
+    if (!v) return '🧠 Empty input — type your best attempt first so the feedback can pinpoint your exact cognitive gap!';
+
+    if (stageId === 'seed') {
+      if (idx === 0 && /\b(but|however)\b/.test(v)) return '🎯 Detected Flat Contrast: "but / however" puts the setback in the main clause. To demote bad news upfront, open with "While" (or "Although").';
+      if (idx === 2 && /\binstead\b/.test(v)) return '🎯 Close! "Instead of" works in general, yet this frame trains the sharper executive opener "Rather than" + -ing.';
+    }
+    if (stageId === 'stage1') {
+      if (idx === 0 && /\b(do|have|were|was)\b/.test(v)) return '🎯 Detected Auxiliary/Tense Mismatch: "finish" is a past action verb ("came in under budget"), so negative inversion pulls "did" before "we".';
+      if (idx === 1 && /\b(did|do|was|am)\b/.test(v)) return '🎯 Detected Perfect-Aspect Miss: the verb is past participle "seen", so "Rarely" pulls the Present Perfect auxiliary "have" before "I".';
+      if (idx === 2 && /\bfail\b|\bfailed\b|\bfailing\b/.test(v)) return '🎯 Detected Un-Nominalised Verb: after possessive "Their ___", you need the abstract noun slot → "failure".';
+    }
+    if (stageId === 'stage2') {
+      if (idx === 0 && /\b(make|do|give|bring|cause)\b/.test(v)) return '🎯 Detected Translationese Verb: English binds "threat" to "pose" by native convention ("pose a threat"), never "make / do / give".';
+      if (idx === 1 && /make|simpler|easy/.test(v)) return '🎯 Still using a weak multi-word phrase — replace "make simpler" with the single C1 verb for removing workflow friction: "streamline".';
+      if (idx === 2 && /\b(agreement|decision|deal)\b/.test(v)) return '🎯 Good general noun, yet the executive collocation for unified group agreement is "reach a consensus".';
+    }
+    if (stageId === 'stage3') {
+      if (idx === 0 && /\b(always|must|surely)\b/.test(v)) return '🎯 Detected Unhedged Absolute: swap the absolute for the calibrated tendency verb "tend" ("tend to lower").';
+      if (idx === 1 && /\b(apologies|honesty|politeness)\b/.test(v)) return '🎯 Close diplomatic instinct! The exact fixed executive veto opener is "With all due respect".';
+      if (idx === 2 && /\b(degree|level|point)\b/.test(v)) return '🎯 Right scope idea! The fixed high-frequency chunk paired with "to some ___" here is "extent".';
+    }
+    if (stageId === 'stage4') {
+      if (idx === 0 && /\b(but|yet|still)\b/.test(v)) return '🎯 Detected Gear-2 Connector in a Gear-4 Slot: after a semicolon in formal prose, upgrade "but" to "nonetheless" (or "nevertheless").';
+      if (idx === 1 && /\bbecause\b|\bdue\b/.test(v)) return '🎯 Detected Lower-Gear Opener: the slot ends with "of the new data" — use the formal evidence frame "In light" ("In light of").';
+      if (idx === 2 && /\b(but|however)\b/.test(v)) return '🎯 Detected Mid-Sentence Connector at Opener: to contrast two regions cleanly from the start, open with "Whereas".';
+    }
+    if (stageId === 'stage5') {
+      if (idx === 0 && /\b(rules|target|line)\b/.test(v)) return '🎯 Right meaning, literal wording! In the Sports metaphor, changing criteria mid-game is "move the goalposts".';
+      if (idx === 1 && /\b(survive|pass|beat|overcome)\b/.test(v)) return '🎯 Right meaning, literal verb! In the Sailing metaphor, enduring rough seas is "weather the storm".';
+      if (idx === 2 && /\b(problem|issue|matter)\b/.test(v)) return '🎯 Right meaning, literal noun! The iconic Theater/Room idiom for an ignored problem is "the elephant in the room".';
+    }
+
+    const stageObj = this.stages && this.stages[stageId];
+    return (stageObj && stageObj.outputRepairs && stageObj.outputRepairs[idx]) || '🧠 Return to the stage mechanism above or tap Hint.';
   }
 };

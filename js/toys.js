@@ -796,6 +796,9 @@ window.BookToys = (function () {
       };
     });
 
+    let blindStory = false;
+    let revealedStoryLines = new Set();
+
     function render(focusIdx) {
       const passedCount = states.filter((s) => s.status === 'passed').length;
       const allPassed = passedCount === stage.outputTasks.length;
@@ -812,15 +815,19 @@ window.BookToys = (function () {
           <div class="story-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
               <strong style="font-size:15px;">${stage.story.title}</strong>
-              <button class="btn-ghost" id="out-speak-story" style="padding:6px 12px;font-size:12px;">🔊 Listen Full Story (听完整短文)</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn-ghost ${blindStory ? 'active-slow' : ''}" id="out-toggle-blind" style="padding:6px 11px;font-size:12px;">${blindStory ? '👁️ Reveal Text (取消盲听)' : '🙈 Blind Listen (盲听遮罩)'}</button>
+                <button class="btn-ghost" id="out-speak-story" style="padding:6px 12px;font-size:12px;">🔊 Listen Full Story (听完整短文)</button>
+              </div>
             </div>
             <div class="story-lines">
               ${stage.story.lines
-                .map(
-                  (line, i) => `<button class="story-line-btn" data-story-line="${i}" title="Tap to speak this line (点击单句点读)">
-                    <span>${line}</span><span class="story-line-icon">🔊</span>
-                  </button>`
-                )
+                .map((line, i) => {
+                  const isBlurred = blindStory && !revealedStoryLines.has(i);
+                  return `<button class="story-line-btn" data-story-line="${i}" title="${isBlurred ? 'Tap to listen & reveal this line' : 'Tap to speak this line (点击单句点读)'}">
+                    <span class="${isBlurred ? 'blind-blur' : ''}">${line}</span><span class="story-line-icon">🔊</span>
+                  </button>`;
+                })
                 .join('')}
             </div>
           </div>
@@ -859,12 +866,10 @@ window.BookToys = (function () {
                       st.status === 'wrong'
                         ? (() => {
                             const repair =
-                              window.COGNITIVE_LAYER &&
-                              window.COGNITIVE_LAYER.stages &&
-                              window.COGNITIVE_LAYER.stages[stage.id] &&
-                              window.COGNITIVE_LAYER.stages[stage.id].outputRepairs &&
-                              window.COGNITIVE_LAYER.stages[stage.id].outputRepairs[idx];
-                            return `<div class="output-repair-box"><strong>❌ Not quite.</strong> ${repair || 'Return to the stage mechanism above or tap Hint.'}</div>`;
+                              window.COGNITIVE_LAYER && typeof window.COGNITIVE_LAYER.diagnoseOutput === 'function'
+                                ? window.COGNITIVE_LAYER.diagnoseOutput(stage.id, idx, st.value)
+                                : 'Return to the stage mechanism above or tap Hint.';
+                            return `<div class="output-repair-box"><strong>❌ Not quite.</strong> ${repair}</div>`;
                           })()
                         : ''
                     }
@@ -884,12 +889,27 @@ window.BookToys = (function () {
         </div>
       `;
 
+      const toggleBlind = container.querySelector('#out-toggle-blind');
+      if (toggleBlind) {
+        toggleBlind.addEventListener('click', () => {
+          blindStory = !blindStory;
+          revealedStoryLines = new Set();
+          Audio.play('click');
+          render();
+        });
+      }
+
       const speakStory = container.querySelector('#out-speak-story');
       if (speakStory) speakStory.addEventListener('click', () => Audio.speak(stage.story.lines.join(' ')));
 
       container.querySelectorAll('[data-story-line]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const line = stage.story.lines[Number(btn.dataset.storyLine)];
+          const i = Number(btn.dataset.storyLine);
+          if (blindStory && !revealedStoryLines.has(i)) {
+            revealedStoryLines.add(i);
+            render();
+          }
+          const line = stage.story.lines[i];
           if (line) Audio.speak(line);
         });
       });
